@@ -24,12 +24,14 @@
   --violet:     #9186f4;
   --violet-soft:rgba(145, 134, 244, 0.14);
 
-  /* the ink a Feynman diagram may be drawn in */
-  --dia-gold:   #e8b54b;
-  --dia-violet: #9186f4;
-  --dia-teal:   #59c7bf;
-  --dia-rose:   #e08496;
-  --dia-bone:   #cfc8b6;
+  /* the ink a Feynman diagram may be drawn in
+     (the UI tones with ~20% more OKLCH chroma at the same lightness, so they
+      stay vivid through the canvas's partial opacity) */
+  --dia-gold:   #f0b214;
+  --dia-violet: #9183fe;
+  --dia-teal:   #34cbc2;
+  --dia-rose:   #ea7c93;
+  --dia-bone:   #d0c8b2;
   --shadow:     0 24px 60px -24px rgba(0, 0, 0, 0.75);
   --glow:       0 0 60px -10px rgba(232, 181, 75, 0.28);
   --grain-op:   0.030;
@@ -64,11 +66,11 @@ html[data-theme="light"] {
   --violet:     #5546c0;
   --violet-soft:rgba(85, 70, 192, 0.10);
 
-  --dia-gold:   #8a5f0d;
-  --dia-violet: #5546c0;
-  --dia-teal:   #0f6b65;
-  --dia-rose:   #9c3c50;
-  --dia-bone:   #4a443a;
+  --dia-gold:   #8b5f03;
+  --dia-violet: #563ad3;
+  --dia-teal:   #026c65;
+  --dia-rose:   #a62f4c;
+  --dia-bone:   #4b4438;
   --shadow:     0 22px 50px -26px rgba(48, 40, 22, 0.35);
   --glow:       0 0 50px -14px rgba(154, 106, 17, 0.22);
   --grain-op:   0.045;
@@ -897,6 +899,168 @@ html[data-theme="light"] .chips button.on { color: #fffdf6; }
 }
 
 /* ------------------------------------------------------------
+   13b. TALKS  (grouped by year; earlier years fold away)
+   ------------------------------------------------------------ */
+
+.talks { margin-top: clamp(4.5rem, 9vw, 7rem); }
+
+.talks-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.talks-head .idx { color: var(--text-3); display: block; margin-bottom: 0.85rem; }
+.talks-head h3 {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 4.4vw, 2.9rem);
+  line-height: 1;
+  letter-spacing: -0.022em;
+}
+.talks-stats { color: var(--text-3); }
+.talks-stats b { color: var(--gold); font-weight: 500; }
+
+.talk-yr { padding-top: 2rem; }
+.talk-yr-h {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.55rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--text-2);
+}
+.talk-yr-h::after { content: ""; flex: 1; height: 1px; background: var(--line); order: 1; }
+.talk-yr-h .mono { order: 2; font-style: normal; color: var(--text-3); }
+
+.talk {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto 30px;
+  grid-template-areas: "m b p g";
+  gap: 0.35rem clamp(0.75rem, 2.5vw, 2rem);
+  align-items: baseline;
+  padding: 1.1rem 0;
+  position: relative;
+  isolation: isolate;
+}
+.talk::before {
+  content: "";
+  position: absolute;
+  inset: 0 -1.25rem;
+  background: var(--surface);
+  opacity: 0;
+  border-radius: 8px;
+  transition: opacity .4s var(--ease);
+  z-index: -1;
+}
+a.talk:hover::before { opacity: 1; }
+
+.talk-m { grid-area: m; color: var(--text-3); }
+.talk-b { grid-area: b; }
+.talk-t {
+  display: block;
+  font-size: clamp(0.98rem, 1.6vw, 1.1rem);
+  font-weight: 450;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  transition: color .35s var(--ease);
+}
+a.talk:hover .talk-t { color: var(--gold); }
+.talk-e {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+  margin-top: 0.3rem;
+  color: var(--text-3);
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+.talk-p { grid-area: p; color: var(--text-3); text-align: right; white-space: nowrap; }
+
+.talk-go {
+  grid-area: g;
+  align-self: center;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  transition: background-color .35s, border-color .35s, color .35s;
+}
+.talk-go svg { width: 12px; height: 12px; transition: transform .45s var(--ease); }
+.talk-go.none { border-color: transparent; }
+a.talk:hover .talk-go { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+a.talk:hover .talk-go svg { transform: translate(1.5px, -1.5px); }
+
+/* earlier years: height animates through the grid-rows trick, as .pub-body does */
+.talks-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows .6s var(--ease), visibility 0s linear .6s;
+}
+.talks-more > div { overflow: hidden; }
+.talks.open .talks-more {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows .6s var(--ease), visibility 0s;
+}
+
+.talks-toggle {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) 30px;
+  gap: clamp(0.75rem, 2.5vw, 2rem);
+  align-items: center;
+  margin-top: 1.5rem;
+  padding: 1.15rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  color: var(--text-2);
+  position: relative;
+  isolation: isolate;
+  transition: color .35s var(--ease);
+}
+.talks-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 0 -1.25rem;
+  background: var(--surface);
+  opacity: 0;
+  border-radius: 8px;
+  transition: opacity .4s var(--ease);
+  z-index: -1;
+}
+.talks-toggle:hover { color: var(--gold); }
+.talks-toggle:hover::before { opacity: 1; }
+.talks-toggle .lbl { grid-column: 2; }
+.talks-toggle .pub-plus { grid-column: 3; }
+.talks-toggle:hover .pub-plus { border-color: var(--gold); }
+.talks.open .talks-toggle .pub-plus { transform: rotate(135deg); background: var(--gold); border-color: var(--gold); }
+.talks.open .talks-toggle .pub-plus::before,
+.talks.open .talks-toggle .pub-plus::after { background: var(--ink); }
+
+@media (max-width: 640px) {
+  .talk {
+    grid-template-columns: 2.6rem minmax(0, 1fr) 30px;
+    grid-template-areas: "m b g" "m p g";
+  }
+  .talk-p { text-align: left; white-space: normal; }
+  .talks-toggle { grid-template-columns: 2.6rem minmax(0, 1fr) 30px; }
+}
+
+/* ------------------------------------------------------------
    14. PROJECTS
    ------------------------------------------------------------ */
 
@@ -1036,17 +1200,22 @@ html[data-theme="light"] .proj-img::after { opacity: .25; }
   width: 42px; height: 42px;
   display: grid; place-items: center;
 }
-.tool figure svg { transition: color .5s var(--ease), transform .5s var(--ease); }
+.tool figure svg { color: var(--text-2); transition: color .6s var(--ease), transform .5s var(--ease); }
 .tool:hover figure svg { color: var(--gold); transform: scale(1.08); }
+/* logos rest in greyscale and bloom into their own colours on hover.
+   The resting tone is a variable so the theme only changes the value:
+   a theme-qualified selector would outrank the :hover rule below. */
+.tool { --logo-rest: grayscale(1) brightness(1.25); }
+html[data-theme="light"] .tool { --logo-rest: grayscale(1) brightness(.55); }
 .tool figure img {
   max-width: 100%; max-height: 100%;
   object-fit: contain;
-  filter: grayscale(1) brightness(1.25);
+  filter: var(--logo-rest);
   opacity: .72;
-  transition: filter .5s var(--ease), opacity .5s, transform .5s var(--ease);
+  transition: filter .6s var(--ease), opacity .6s var(--ease), transform .5s var(--ease);
 }
-html[data-theme="light"] .tool figure img { filter: grayscale(1) brightness(.55); }
-.tool:hover figure img { filter: none; opacity: 1; transform: scale(1.08); }
+/* same function list as the rest state, so the colour fades in rather than snapping */
+.tool:hover figure img { filter: grayscale(0) brightness(1); opacity: 1; transform: scale(1.08); }
 .tool h3 { font-size: 1.02rem; font-weight: 500; letter-spacing: -0.015em; }
 .tool ul { display: flex; flex-direction: column; gap: 0.3rem; }
 .tool ul li { color: var(--text-2); font-size: 0.84rem; display: flex; gap: 0.55rem; align-items: baseline; }

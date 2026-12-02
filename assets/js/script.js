@@ -271,6 +271,26 @@
   bindFilter("#tlChips",   "tf", "#tl .tl-item",      "data-tl");
 
   /* ---------------------------------------------------------
+     TALKS — earlier years fold away under one toggle
+     --------------------------------------------------------- */
+  var talks = $("#talks"), talksBtn = $("#talksToggle");
+  if (talks && talksBtn) {
+    var talksLbl = $(".lbl", talksBtn), talksShut = talksLbl.textContent;
+    talksBtn.addEventListener("click", function () {
+      var open = talks.classList.toggle("open");
+      talksBtn.setAttribute("aria-expanded", String(open));
+      talksLbl.textContent = open ? "Show fewer" : talksShut;
+      /* folding a long list above the button can carry it off screen */
+      if (!open) setTimeout(function () {
+        if (talksBtn.getBoundingClientRect().top < 0)
+          talksBtn.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+      }, 620);
+    });
+    /* the page below changed height: re-measure the timeline spine */
+    $("#talksMore").addEventListener("transitionend", fillTimeline);
+  }
+
+  /* ---------------------------------------------------------
      TIMELINE SPINE — fills as you scroll past it
      --------------------------------------------------------- */
   var tl = $("#tl"), tlFill = $("#tlFill");
